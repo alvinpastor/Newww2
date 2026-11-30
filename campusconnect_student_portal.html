@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusConnect | Student Portal</title>
+  <style>
+    :root {
+      --navy: #142b4a;
+      --blue: #2563eb;
+      --pale: #eff5ff;
+      --ink: #182230;
+      --muted: #68778b;
+      --line: #e5eaf1;
+      --bg: #f5f7fb;
+      --white: #fff;
+      --green: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: var(--ink); background: var(--bg); }
+    button, input, select, textarea { font: inherit; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 245px 1fr; }
+    aside { background: var(--navy); color: white; padding: 26px 18px; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px 30px; font-size: 18px; font-weight: 700; }
+    .brand-mark { width: 36px; height: 36px; border-radius: 11px; background: #3b82f6; display: grid; place-items: center; font-weight: 800; }
+    .nav-label { color: #9fb0c8; text-transform: uppercase; letter-spacing: 1.2px; font-size: 10px; padding: 10px 12px; }
+    .nav button { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; color: #dbe7f8; background: transparent; padding: 12px; border-radius: 9px; text-align: left; cursor: pointer; margin: 3px 0; }
+    .nav button.active, .nav button:hover { background: #25466f; color: white; }
+    .side-note { margin: 40px 8px 0; padding: 14px; border: 1px solid #365475; border-radius: 12px; color: #c6d5e8; font-size: 12px; line-height: 1.6; }
+    main { min-width: 0; }
+    header { height: 76px; background: white; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 34px; }
+    header small { color: var(--muted); }
+    .profile { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: #dbeafe; color: #1d4ed8; display: grid; place-items: center; }
+    .content { max-width: 1200px; margin: auto; padding: 32px 34px 55px; }
+    .welcome { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 25px; }
+    h1 { font-size: 27px; margin: 0 0 7px; color: #152944; }
+    h2 { font-size: 18px; margin: 0 0 18px; }
+    p { margin: 0; }
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .tag { background: #eaf2ff; color: #2456a6; padding: 7px 11px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
+    .stat, .panel { background: white; border: 1px solid var(--line); border-radius: 13px; }
+    .stat { padding: 18px 20px; }
+    .stat span { color: var(--muted); font-size: 12px; }
+    .stat strong { display: block; font-size: 26px; margin-top: 9px; color: #18365b; }
+    .panel { padding: 23px; margin-bottom: 20px; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
+    .btn { border: 0; border-radius: 8px; padding: 11px 16px; cursor: pointer; font-weight: 700; font-size: 13px; }
+    .primary { background: var(--blue); color: white; }
+    .primary:hover { background: #1d4ed8; }
+    .secondary { background: #edf2f8; color: #29415f; }
+    .danger { background: #fff1f2; color: #be123c; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: 12px; font-weight: 700; color: #35465c; }
+    input, select, textarea { width: 100%; border: 1px solid #d9e1eb; border-radius: 8px; padding: 11px 12px; background: white; color: var(--ink); outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: #6b9cf7; box-shadow: 0 0 0 3px #dce9ff; }
+    textarea { resize: vertical; min-height: 82px; }
+    .hint { color: var(--muted); font-size: 11px; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 19px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    th, td { text-align: left; padding: 13px 11px; border-bottom: 1px solid var(--line); font-size: 12px; }
+    th { color: var(--muted); font-weight: 700; background: #fafbfd; }
+    td { color: #334155; }
+    .status { display: inline-block; border-radius: 20px; padding: 5px 9px; font-size: 10px; font-weight: 700; background: #fff7df; color: #946200; }
+    .status.ready { background: #e8f8ee; color: #16723b; }
+    .status.rejected { background: #fff0f0; color: #b42318; }
+    .empty { text-align: center; color: var(--muted); padding: 30px 10px; font-size: 13px; }
+    .hidden { display: none !important; }
+    .receipt { max-width: 650px; margin: 15px auto; border: 1px solid #dce3ed; border-radius: 12px; padding: 28px; background: white; }
+    .receipt-top { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 18px; gap: 15px; }
+    .receipt h2 { margin-bottom: 5px; color: var(--navy); }
+    .receipt-number { text-align: right; font-size: 12px; color: var(--muted); }
+    .receipt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
+    .receipt-item small { display: block; color: var(--muted); margin-bottom: 5px; font-size: 10px; text-transform: uppercase; }
+    .receipt-item strong { font-size: 13px; }
+    .notice { background: #f0f7ff; border-left: 3px solid #4386e8; padding: 12px 14px; font-size: 12px; color: #31527d; line-height: 1.5; margin: 18px 0; }
+    .receipt-actions { display: flex; justify-content: center; gap: 10px; margin: 18px 0; }
+    footer { text-align: center; color: #94a0b1; font-size: 11px; padding: 10px; }
+    @media (max-width: 800px) {
+      .app { grid-template-columns: 1fr; }
+      aside { padding: 13px 14px; }
+      .brand { padding: 0 5px 12px; }
+      .nav-label, .side-note { display: none; }
+      .nav { display: flex; gap: 5px; overflow-x: auto; }
+      .nav button { white-space: nowrap; width: auto; margin: 0; padding: 10px; }
+      header { height: 60px; padding: 0 17px; }
+      .content { padding: 23px 16px 40px; }
+    }
+    @media (max-width: 560px) {
+      .stats { grid-template-columns: 1fr; gap: 9px; }
+      .stat { padding: 13px 16px; }
+      .stat strong { font-size: 22px; }
+      .welcome { align-items: start; flex-direction: column; }
+      .form-grid, .receipt-grid { grid-template-columns: 1fr; }
+      .panel { padding: 17px; }
+      h1 { font-size: 23px; }
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #receiptView, #receiptView * { visibility: visible; }
+      #receiptView { position: absolute; inset: 0; width: 100%; }
+      .receipt { border: 0; }
+      .receipt-actions, .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="brand-mark">C</div><span>CampusConnect</span></div>
+    <div class="nav-label">Student menu</div>
+    <nav class="nav">
+      <button class="active" data-page="dashboard">▦ Dashboard</button>
+      <button data-page="request">＋ Request a Document</button>
+      <button data-page="history">▤ My Requests</button>
+    </nav>
+    <div class="side-note"><strong>Document Services</strong><br />Submit a request, keep your receipt, and monitor the status of your documents.</div>
+  </aside>
+
+  <main>
+    <header>
+      <small>STUDENT PORTAL / <span id="crumb">DASHBOARD</span></small>
+      <div class="profile"><div class="avatar" id="avatar">S</div><span id="headerName">Student</span></div>
+    </header>
+
+    <div class="content">
+      <section id="dashboardPage">
+        <div class="welcome">
+          <div><h1>Welcome, <span id="welcomeName">Student</span>!</h1><p class="muted">Manage your school document requests in one place.</p></div>
+          <span class="tag">Student Services Portal</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>Total requests</span><strong id="totalCount">0</strong></div>
+          <div class="stat"><span>Pending requests</span><strong id="pendingCount">0</strong></div>
+          <div class="stat"><span>Ready for release</span><strong id="readyCount">0</strong></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h2>Quick document request</h2><p class="muted">Choose a document and submit your request online.</p></div></div>
+          <button class="btn primary" onclick="showPage('request')">＋ Create a request</button>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Recent requests</h2><button class="btn secondary" onclick="showPage('history')">View all</button></div>
+          <div id="recentTable"></div>
+        </div>
+      </section>
+
+      <section id="requestPage" class="hidden">
+        <div class="welcome"><div><h1>Request a Document</h1><p class="muted">Complete the form below. A request receipt will be generated after submission.</p></div></div>
+        <div class="panel">
+          <h2>Student information</h2>
+          <form id="requestForm">
+            <div class="form-grid">
+              <div class="field"><label for="studentName">Full name *</label><input id="studentName" required placeholder="Enter your full name" /></div>
+              <div class="field"><label for="studentId">Student ID *</label><input id="studentId" required placeholder="Enter your student ID" /></div>
+              <div class="field"><label for="course">Course / Program *</label><input id="course" required placeholder="e.g. BS Information Technology" /></div>
+              <div class="field"><label for="yearLevel">Year level *</label><select id="yearLevel" required><option value="">Select year level</option><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option><option>5th Year</option></select></div>
+              <div class="field"><label for="documentType">Document requested *</label><select id="documentType" required><option value="">Select a document</option><option>Certificate of Enrollment</option><option>Certificate of Grades</option><option>Transcript of Records (TOR)</option><option>Good Moral Certificate</option><option>Certificate of Graduation</option><option>Honorable Dismissal</option><option>School ID Replacement</option><option>Other</option></select></div>
+              <div class="field"><label for="copies">Number of copies *</label><select id="copies" required><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+              <div class="field full"><label for="purpose">Purpose of request *</label><textarea id="purpose" required placeholder="Briefly state why you need this document."></textarea></div>
+              <div class="field full"><label for="email">Email address *</label><input id="email" type="email" required placeholder="you@example.com" /><span class="hint">Use an active email address for school office updates.</span></div>
+            </div>
+            <div class="notice">Submitting this form creates a document request only. <strong>No payment is collected or processed in this portal.</strong> Any applicable school procedures will be handled by the registrar's office.</div>
+            <div class="form-actions"><button type="reset" class="btn secondary">Clear form</button><button type="submit" class="btn primary">Submit request</button></div>
+          </form>
+        </div>
+      </section>
+
+      <section id="historyPage" class="hidden">
+        <div class="welcome"><div><h1>My Document Requests</h1><p class="muted">Review your submitted requests and their current status.</p></div><button class="btn primary" onclick="showPage('request')">＋ New request</button></div>
+        <div class="panel"><div id="historyTable"></div></div>
+      </section>
+
+      <section id="receiptPage" class="hidden">
+        <div class="welcome"><div><h1>Request Receipt</h1><p class="muted">Your document request has been recorded.</p></div><span class="tag">Submission confirmation</span></div>
+        <div id="receiptView"></div>
+        <div class="receipt-actions no-print"><button class="btn secondary" onclick="showPage('history')">View my requests</button><button class="btn primary" onclick="window.print()">Print / Save receipt</button></div>
+      </section>
+      <footer>CampusConnect Student Portal · Document requests only · Demo project</footer>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Demo portal: data is saved in this browser using localStorage.
+  const STORAGE_KEY = "campusconnect_document_requests";
+  let requests = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+  const $ = id => document.getElementById(id);
+  const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  }[c]));
+
+  function saveRequests() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(requests));
+    renderAll();
+  }
+
+  function showPage(page) {
+    ["dashboard", "request", "history", "receipt"].forEach(name => {
+      $(name + "Page").classList.toggle("hidden", name !== page);
+    });
+    document.querySelectorAll(".nav button").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.page === page);
+    });
+    $("crumb").textContent = page.toUpperCase();
+    if (page === "request") fillStudentInfo();
+    if (page === "history" || page === "dashboard") renderAll();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function fillStudentInfo() {
+    const saved = JSON.parse(localStorage.getItem("campusconnect_student") || "{}");
+    ["studentName", "studentId", "course", "email"].forEach(key => {
+      if (saved[key] && !$(key).value) $(key).value = saved[key];
+    });
+  }
+
+  function statusHTML(status) {
+    const cls = status === "Ready for Release" ? "ready" : status === "Rejected" ? "rejected" : "";
+    return `<span class="status ${cls}">${escapeHTML(status)}</span>`;
+  }
+
+  function tableHTML(items) {
+    if (!items.length) return '<div class="empty">No document requests yet. Submit your first request to get started.</div>';
+    return `<div class="table-wrap"><table><thead><tr><th>Request No.</th><th>Document</th><th>Date submitted</th><th>Copies</th><th>Status</th></tr></thead><tbody>
+      ${items.map(r => `<tr><td>${escapeHTML(r.id)}</td><td>${escapeHTML(r.document)}</td><td>${escapeHTML(r.date)}</td><td>${escapeHTML(r.copies)}</td><td>${statusHTML(r.status)}</td></tr>`).join("")}
+    </tbody></table></div>`;
+  }
+
+  function renderAll() {
+    $("totalCount").textContent = requests.length;
+    $("pendingCount").textContent = requests.filter(r => r.status === "Pending").length;
+    $("readyCount").textContent = requests.filter(r => r.status === "Ready for Release").length;
+    $("recentTable").innerHTML = tableHTML(requests.slice(0, 5));
+    $("historyTable").innerHTML = tableHTML(requests);
+    const student = JSON.parse(localStorage.getItem("campusconnect_student") || "{}");
+    const name = student.studentName || "Student";
+    $("welcomeName").textContent = name.split(" ")[0];
+    $("headerName").textContent = name;
+    $("avatar").textContent = name.charAt(0).toUpperCase();
+  }
+
+  function createReceipt(r) {
+    $("receiptView").innerHTML = `
+      <div class="receipt">
+        <div class="receipt-top">
+          <div><h2>CampusConnect</h2><p class="muted">Student Document Request Receipt</p></div>
+          <div class="receipt-number"><strong>${escapeHTML(r.id)}</strong><br/>${escapeHTML(r.date)}</div>
+        </div>
+        <div class="notice"><strong>Request submitted successfully.</strong><br/>Keep this receipt as proof that your document request was received.</div>
+        <div class="receipt-grid">
+          <div class="receipt-item"><small>Student name</small><strong>${escapeHTML(r.studentName)}</strong></div>
+          <div class="receipt-item"><small>Student ID</small><strong>${escapeHTML(r.studentId)}</strong></div>
+          <div class="receipt-item"><small>Course / Program</small><strong>${escapeHTML(r.course)}</strong></div>
+          <div class="receipt-item"><small>Year level</small><strong>${escapeHTML(r.yearLevel)}</strong></div>
+          <div class="receipt-item"><small>Document requested</small><strong>${escapeHTML(r.document)}</strong></div>
+          <div class="receipt-item"><small>Number of copies</small><strong>${escapeHTML(r.copies)}</strong></div>
+          <div class="receipt-item"><small>Email address</small><strong>${escapeHTML(r.email)}</strong></div>
+          <div class="receipt-item"><small>Request status</small><strong>${statusHTML(r.status)}</strong></div>
+          <div class="receipt-item" style="grid-column:1/-1"><small>Purpose</small><strong>${escapeHTML(r.purpose)}</strong></div>
+        </div>
+        <div class="notice"><strong>Important:</strong> This is a request acknowledgment, not an official school-issued document. No payment was made or collected. Please contact the Registrar's Office for processing updates and document release instructions.</div>
+        <p class="muted" style="text-align:center">Thank you. Please present your request number when following up.</p>
+      </div>`;
+  }
+
+  $("requestForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+    if (!this.reportValidity()) return;
+
+    const student = {
+      studentName: $("studentName").value.trim(),
+      studentId: $("studentId").value.trim(),
+      course: $("course").value.trim(),
+      email: $("email").value.trim()
+    };
+    localStorage.setItem("campusconnect_student", JSON.stringify(student));
+
+    const now = new Date();
+    const request = {
+      id: "DR-" + now.getFullYear() + "-" + String(Date.now()).slice(-6),
+      date: now.toLocaleString(),
+      ...student,
+      yearLevel: $("yearLevel").value,
+      document: $("documentType").value,
+      copies: $("copies").value,
+      purpose: $("purpose").value.trim(),
+      status: "Pending"
+    };
+
+    requests.unshift(request);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(requests));
+    createReceipt(request);
+    this.reset();
+    fillStudentInfo();
+    renderAll();
+    showPage("receipt");
+  });
+
+  document.querySelectorAll(".nav button").forEach(btn => {
+    btn.addEventListener("click", () => showPage(btn.dataset.page));
+  });
+
+  renderAll();
+</script>
+</body>
+</html>
